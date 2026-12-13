@@ -1,0 +1,1545 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-b49qb5itG6X3/L3weA/gm7ScNbppL/Jk9i4YMhX63KY='; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta name="theme-color" content="#f6f6f1">
+<title>송장번호 대조기 | 취소된 택배 상자 찾기 · 출고전 무료 도구</title>
+<meta name="description" content="취소된 운송장번호 한 열과 포장한 상자의 바코드를 대조하세요. 끝 네 자리가 겹쳐도 전체 숫자가 맞을 때만 멈춥니다. 가입 없이 PC·스캐너로 쓰고, HTML 한 장으로 오프라인에서도 사용합니다.">
+<link rel="canonical" href="https://chulgojeon.pages.dev/check/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://chulgojeon.pages.dev/check/">
+<meta property="og:title" content="송장번호 대조기 · 쌓인 상자에서 취소된 주문 찾기">
+<meta property="og:description" content="송장번호 한 열만 있으면 됩니다. 끝 네 자리가 같은 상자 두 개로 먼저 연습하세요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect fill='%23153332' width='36' height='36' rx='8'/%3E%3Cpath d='M6 7v22m24-22v22M11 11v14m5-14v14m5-14v14m4-14v14' fill='none' stroke='%23a1ead3' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+:root {
+  --ink: #142e2d;
+  --dim: #53635f;
+  --green: #006a53;
+  --pale: #f6f6f1;
+  --line: #cdd4ce;
+  --red: #a93220;
+  --mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  --paper: #fff;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--pale);
+  color: var(--ink);
+  font:
+    16px/1.55 system-ui,
+    'Apple SD Gothic Neo',
+    'Malgun Gothic',
+    sans-serif;
+  letter-spacing: -0.023em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-text-size-adjust: 100%;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  line-height: 1.32;
+  letter-spacing: -0.045em;
+}
+h1 {
+  font-size: clamp(34px, 4.4vw, 48px);
+  font-weight: 760;
+}
+h2 {
+  font-size: 21px;
+}
+a {
+  color: var(--green);
+  font-weight: 640;
+  text-underline-offset: 0.26em;
+}
+button,
+textarea,
+input {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button,
+.next a,
+.label,
+.save,
+.brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+button {
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-weight: 680;
+  padding: 10px 17px;
+  line-height: 1.3;
+  touch-action: manipulation;
+}
+button:disabled {
+  cursor: default;
+}
+svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+[hidden],
+#paper {
+  display: none !important;
+}
+:focus-visible {
+  outline: 3px solid #1d6cc9;
+  outline-offset: 3px;
+}
+.wrap {
+  max-width: 1064px;
+  margin: auto;
+  width: calc(100% - 72px);
+}
+header {
+  border-bottom: 1px solid var(--line);
+  height: 78px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.brand {
+  font-size: 24px;
+  font-weight: 820;
+  letter-spacing: -0.065em;
+  color: var(--ink);
+  text-decoration: none;
+  gap: 6px;
+}
+.brand svg {
+  width: 32px;
+  height: 32px;
+  color: var(--green);
+}
+.kicker {
+  border-left: 1px solid #b3bfb7;
+  padding-left: 14px;
+  font-size: 15px;
+  line-height: 1.18;
+  color: var(--dim);
+  font-weight: 590;
+}
+.save {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  color: var(--dim);
+  min-height: 44px;
+}
+.save svg {
+  width: 18px;
+}
+.save:hover,
+.text:not(:disabled):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#prepare {
+  padding: 48px 0 0;
+}
+.lead {
+  color: var(--dim);
+  font-size: 17px;
+  margin: 13px 0 32px;
+}
+.split,
+.activegrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(34px, 5.5vw, 76px);
+}
+.inputarea,
+.work,
+aside {
+  min-width: 0;
+}
+.label {
+  font-weight: 710;
+  font-size: 20px;
+  justify-content: flex-start;
+}
+.sub {
+  font-size: 15px;
+  color: var(--dim);
+  margin: 8px 0 16px;
+}
+.sub b {
+  color: var(--ink);
+  font-weight: 650;
+}
+textarea,
+input {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  background: white;
+  padding: 14px 16px;
+  border: 1px solid #94a6a0;
+  border-radius: 7px;
+  font: 17px/1.6 var(--mono);
+  letter-spacing: 0;
+  box-shadow: 0 2px 2px #14322e05;
+}
+textarea {
+  min-height: 114px;
+}
+textarea[aria-invalid='true'] {
+  border-color: var(--red);
+}
+::placeholder {
+  color: #66746f;
+  opacity: 1;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+.line,
+.strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+#count,
+.minor,
+.exampletip {
+  font-size: 14px;
+  color: var(--dim);
+  line-height: 1.52;
+}
+#count[data-error='yes'] {
+  color: var(--red);
+  padding: 5px 0;
+  font-weight: 600;
+}
+.primary {
+  background: var(--green);
+  color: white;
+}
+.primary:hover:not(:disabled) {
+  background: #00513f;
+}
+.primary:disabled {
+  background: #d8ded8;
+  color: var(--dim);
+}
+.secondary {
+  color: var(--green);
+  background: white;
+  border-color: var(--green);
+}
+.secondary:hover:not(:disabled) {
+  background: #f1faf6;
+}
+.wide {
+  width: 100%;
+  min-height: 50px;
+}
+#start {
+  margin-top: 3px;
+}
+.text {
+  color: var(--green);
+  padding: 5px 1px;
+  background: none;
+  font-weight: 640;
+  font-size: 14px;
+  flex: none;
+}
+.text:disabled {
+  color: #757e7c;
+  opacity: 0.75;
+}
+.example {
+  position: relative;
+  padding: 26px 30px 22px;
+  background: white;
+  border: 1px solid #d5d9d2;
+  border-radius: 4px;
+  box-shadow: 0 10px 26px -14px #243e3326;
+}
+.tickettitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 16px;
+  margin-bottom: 26px;
+  font-size: 13px;
+  font-weight: 680;
+  letter-spacing: 0.05em;
+  color: var(--dim);
+  border-bottom: 1px dashed #a9b6b1;
+}
+.tickettitle span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.tickettitle span:first-child:before {
+  content: '';
+  width: 46px;
+  height: 18px;
+  background: repeating-linear-gradient(
+    90deg,
+    #243a36 0 2px,
+    transparent 2px 4px,
+    #243a36 4px 7px,
+    transparent 7px 9px,
+    #243a36 9px 10px,
+    transparent 10px 13px
+  );
+}
+.example h2 {
+  font-size: clamp(22px, 2.2vw, 26px);
+}
+.receipt {
+  margin: 16px 0 23px;
+  display: flex;
+  gap: 24px;
+  background: #f6f7f3;
+  padding: 17px 19px;
+}
+.receipt > div {
+  display: grid;
+  gap: 10px;
+}
+.receipt span {
+  font-size: 15px;
+  font-weight: 570;
+}
+.pair {
+  font: 17px/1.4 var(--mono);
+  letter-spacing: 0;
+}
+mark {
+  background: #ffebb9;
+  color: inherit;
+}
+.exampletip {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.how {
+  margin: 52px 0 42px;
+}
+.how h2 {
+  font-size: 19px;
+  margin-bottom: 15px;
+}
+details {
+  border-top: 1px solid var(--line);
+}
+details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 17px 0;
+  list-style: none;
+  font-weight: 610;
+  font-size: 16px;
+  gap: 12px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:after {
+  content: '+';
+  font: 22px/1 var(--mono);
+  color: var(--dim);
+}
+details[open] summary:after {
+  content: '−';
+}
+details p {
+  color: var(--dim);
+  max-width: 760px;
+  font-size: 15px;
+  padding: 0 0 20px;
+}
+.next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 34px;
+}
+.next h2 {
+  font-size: 20px;
+}
+.next p {
+  font-size: 15px;
+  color: var(--dim);
+  margin-top: 8px;
+}
+.next a {
+  flex: none;
+  min-height: 46px;
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  font-size: 13px;
+  padding: 22px 0 32px;
+}
+#active {
+  padding-top: 26px;
+}
+.strip {
+  margin-bottom: 20px;
+}
+.strip h1 {
+  font-size: 30px;
+}
+.smallhead {
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 690;
+  margin-bottom: 5px;
+}
+.activegrid {
+  align-items: start;
+  grid-template-columns: minmax(0, 1.6fr) minmax(290px, 1fr);
+  gap: clamp(20px, 4vw, 50px);
+}
+#result {
+  background: #153332;
+  color: white;
+  padding: 24px;
+  border-radius: 8px;
+  border-left: 6px solid #9be0c6;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+#result h2 {
+  font-size: clamp(22px, 2.5vw, 29px);
+  font-weight: 710;
+}
+#result p {
+  margin-top: 8px;
+}
+#result #number {
+  margin: 10px 0 2px;
+  font: 650 clamp(18px, 2.3vw, 26px)/1.2 var(--mono);
+  letter-spacing: 0;
+}
+#result #number:empty {
+  display: none;
+}
+#result[data-tone='hold'] {
+  background: #972e1c;
+  border-color: #ffc396;
+}
+#result[data-tone='warn'] {
+  background: #fff2d8;
+  color: #6b3c00;
+  border-color: #da830f;
+}
+#result[data-tone='done'] {
+  background: #dcefe6;
+  color: #0a4536;
+  border-color: #00745b;
+}
+#detail {
+  font-size: 15px;
+}
+#decision {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+#decision .primary {
+  flex: 1;
+}
+#guard {
+  margin-top: 10px;
+  color: var(--red);
+}
+#scanarea {
+  margin-top: 23px;
+}
+#scanarea .label {
+  font-size: 17px;
+}
+.enter {
+  display: flex;
+  gap: 10px;
+  margin: 9px 0;
+}
+.enter input {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  padding: 11px 13px;
+}
+.enter button {
+  flex: none;
+  min-width: 80px;
+}
+#fake {
+  margin-top: 16px;
+}
+#fake h2,
+aside h2 {
+  font-size: 18px;
+}
+#fakeButtons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+#fakeButtons button {
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px 4px;
+  background: white;
+  border-color: #b1c1ba;
+  font-size: 15px;
+}
+#fakeButtons button:not(:disabled):hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+#fakeButtons button:disabled {
+  opacity: 0.64;
+}
+#fakeButtons small {
+  font: 14px/1.25 var(--mono);
+  letter-spacing: -0.02em;
+}
+.actionbar {
+  margin-top: 10px;
+}
+#audionote {
+  margin-bottom: 8px;
+}
+aside {
+  padding: 22px 24px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#ratio {
+  font-variant-numeric: tabular-nums;
+  color: var(--green);
+}
+progress {
+  width: 100%;
+  accent-color: var(--green);
+  border-radius: 4px;
+  height: 7px;
+  display: block;
+  margin: 14px auto 9px;
+  border: 0;
+  background: #e6ebe7;
+}
+progress::-webkit-progress-bar {
+  background: #e6ebe7;
+  border-radius: 4px;
+}
+progress::-webkit-progress-value {
+  background: var(--green);
+  border-radius: 4px;
+}
+#targets {
+  max-height: 345px;
+  overflow: auto;
+  margin: 14px 0 18px;
+  overscroll-behavior: contain;
+  border-bottom: 1px solid var(--line);
+}
+.row {
+  padding: 12px 0;
+  border-top: 1px solid #e0e4df;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  line-height: 1.5;
+}
+.row b {
+  font: 560 16px/1.3 var(--mono);
+  letter-spacing: 0;
+}
+.row span {
+  font-size: 13px;
+  color: var(--dim);
+}
+.row[data-state='hold'] span {
+  color: var(--red);
+  font-weight: 750;
+}
+.row[data-state='done'] {
+  color: var(--dim);
+}
+.row[data-state='done'] span {
+  color: var(--green);
+  font-weight: 680;
+}
+.note {
+  color: #854800;
+  margin-bottom: 12px;
+}
+#conclude {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+dialog {
+  width: min(420px, 90vw);
+  border: 0;
+  border-radius: 12px;
+  padding: 26px;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #13292480;
+}
+dialog p {
+  margin: 10px 0 20px;
+}
+noscript {
+  display: block;
+  color: var(--red);
+  padding: 14px 0;
+}
+@media (max-width: 990px) {
+  .wrap {
+    width: calc(100% - 52px);
+  }
+  .split {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 30px;
+  }
+  .example {
+    padding: 22px;
+  }
+  .receipt {
+    gap: 14px;
+    padding: 14px 12px;
+  }
+  .pair {
+    font-size: 16px;
+  }
+  #fakeButtons small {
+    font-size: 13px;
+  }
+  aside {
+    padding: 18px 16px;
+  }
+}
+@media (max-width: 790px) {
+  .wrap {
+    width: calc(100% - 40px);
+    max-width: 586px;
+  }
+  header {
+    height: 65px;
+  }
+  .brand {
+    font-size: 22px;
+  }
+  .brand svg {
+    width: 28px;
+    height: 28px;
+  }
+  #prepare {
+    padding-top: 30px;
+  }
+  .lead {
+    font-size: 16px;
+    margin: 9px 0 22px;
+  }
+  .split,
+  .activegrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 27px;
+  }
+  textarea {
+    height: 134px;
+  }
+  .example {
+    padding: 22px 24px;
+  }
+  .tickettitle {
+    margin-bottom: 20px;
+  }
+  .how {
+    margin: 36px 0 28px;
+  }
+  .next,
+  footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+  }
+  .next {
+    padding-bottom: 25px;
+  }
+  .next h2 {
+    font-size: 18px;
+  }
+  footer {
+    padding-top: 18px;
+    gap: 4px;
+  }
+  .strip {
+    margin-bottom: 15px;
+  }
+  .strip h1 {
+    font-size: 26px;
+  }
+  #active {
+    padding-top: 20px;
+  }
+  #result {
+    min-height: 132px;
+    padding: 19px 15px;
+  }
+  .activegrid {
+    gap: 13px;
+  }
+  #scanarea {
+    margin-top: 17px;
+  }
+  aside {
+    padding: 18px;
+  }
+  #targets {
+    max-height: 210px;
+  }
+  #fakeButtons small {
+    font-size: 14px;
+  }
+}
+@media (max-width: 470px) {
+  header {
+    gap: 9px;
+  }
+  .kicker {
+    padding-left: 9px;
+    font-size: 13px;
+  }
+  .save {
+    gap: 5px;
+    font-size: 13px;
+  }
+  .label {
+    font-size: 18px;
+  }
+  .example {
+    padding: 19px;
+  }
+  .receipt {
+    gap: 16px;
+  }
+  .pair {
+    font-size: 16px;
+  }
+  #fakeButtons {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  #fakeButtons button {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 11px 15px;
+  }
+  #decision button {
+    padding: 11px 10px;
+    font-size: 15px;
+  }
+  #conclude b {
+    display: block;
+    margin-bottom: 6px;
+  }
+  #conclude {
+    font-size: 15px;
+  }
+  dialog {
+    padding: 22px 19px;
+  }
+  dialog button {
+    font-size: 15px;
+    padding-inline: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .wrap {
+    width: calc(100% - 32px);
+  }
+  .kicker {
+    display: none;
+  }
+  .example {
+    padding: 16px;
+  }
+  .receipt {
+    gap: 10px;
+    padding: 12px 8px;
+  }
+  .pair {
+    font-size: 14px;
+  }
+  .receipt span {
+    font-size: 14px;
+  }
+  .enter button {
+    min-width: 65px;
+    padding-inline: 11px;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 18mm;
+  }
+  body {
+    color: #000;
+    background: white;
+    letter-spacing: 0;
+  }
+  body > *:not(#paper) {
+    display: none !important;
+  }
+  #paper {
+    display: block !important;
+  }
+  #paper h1 {
+    font-size: 20pt;
+    margin-bottom: 4mm;
+  }
+  #paper p {
+    font-size: 11pt;
+    margin: 2mm 0;
+  }
+  .paperrow {
+    text-align: center;
+    border: 1px dashed #666;
+    break-inside: avoid;
+    padding: 6mm;
+    margin: 6mm 0 0;
+  }
+  .paperrow strong {
+    font-size: 13pt;
+  }
+  .paperrow svg {
+    display: block;
+    width: 88mm;
+    height: 21mm;
+    margin: 2mm auto;
+    stroke: none;
+    fill: black;
+    shape-rendering: crispEdges;
+  }
+  .paperrow b {
+    font: 600 14pt/1 var(--mono);
+    letter-spacing: 0.08em;
+  }
+}
+
+button.secondary:disabled {
+  color: var(--dim);
+  border-color: #93a09c;
+  background: #f4f6f4;
+}
+#pager {
+  margin: -11px 0 10px;
+}
+
+#quick {
+  display: none;
+}
+@media (max-width: 790px) {
+  #quick {
+    display: inline-flex;
+    font-size: 14px;
+    gap: 4px;
+  }
+  #quick svg {
+    width: 17px;
+  }
+  .headline h1 {
+    font-size: clamp(25px, 7.75vw, 35px);
+  }
+}
+@media (max-width: 375px) {
+  #quick {
+    font-size: 13px;
+  }
+  #quick svg {
+    display: none;
+  }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ib" viewBox="0 0 34 34"><path d="M16.8 2.6 30.5 10v14L17 31.4 3.5 24V10Z M4 10.3 17 17.5 30 10.3M17 17v14M10.5 6l13.3 7.5M7.7 17.6l2.6 4.2 3-1.8" stroke-width="2.35"/></symbol>
+  <symbol id="ia" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="id" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="is" viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4m0 8v4h-5M8 20H3v-4M7 8v8m3-8v8m4-8v8m3-8v8"/></symbol>
+  <symbol id="ip" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H3V9h18v8h-4m-10-3h10v7H7zM17 11.5h.2"/></symbol>
+</svg>
+<header class="wrap">
+  <a class="brand" href="https://chulgojeon.pages.dev/?from=check" data-main="" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#ib"/></svg>출고전</a>
+  <span class="kicker">무료 도구</span>
+  <a class="save" hidden id="save" href="./" download="waybill-check.html"><svg aria-hidden="true"><use href="#id"/></svg>오프라인용 저장</a>
+  <span class="save" id="offline" hidden>오프라인용 파일</span>
+</header>
+<main class="wrap">
+  <noscript>대조하려면 브라우저에서 JavaScript를 켜 주세요.</noscript>
+  <section id="prepare">
+    <div class="line headline"><h1>송장번호 대조기</h1><button class="text" id="quick" type="button">예제로 연습<svg aria-hidden="true"><use href="#ia"/></svg></button></div>
+    <p class="lead">포장한 상자에서 취소 주문을 찾을 때 씁니다. 찾을 송장번호를 넣고 상자의 바코드를 하나씩 읽으세요.</p>
+    <div class="split">
+      <section class="inputarea">
+        <label for="list" class="label">찾을 송장번호</label>
+        <p class="sub" id="spec">주문표에서 <b>송장번호 한 열만</b> 복사하세요. 한 줄에 한 개씩, 숫자 8~22자리입니다. 중간의 하이픈은 빼고 비교합니다.</p>
+        <textarea rows="6" wrap="off" id="list" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" aria-describedby="spec count" placeholder="여기에 붙여넣기&#10;&#10;이름·주소·전화번호는 넣지 마세요."></textarea>
+        <div class="line"><p id="count" role="status">0개 입력</p><button class="text" id="erase" type="button" disabled>지우기</button></div>
+        <button id="start" type="button" class="primary wide" disabled>대조 시작<svg aria-hidden="true"><use href="#ia"/></svg></button>
+      </section>
+      <section class="example">
+        <div class="tickettitle"><span>가상 주문</span><span>배송 금지</span></div>
+        <h2>끝자리가 둘 다 7835라면?</h2>
+        <p class="sub">배송할 줄노트와 취소된 연필의 번호가 비슷합니다. 세 상자 중 연필과 봉투를 찾아보세요.</p>
+        <div class="receipt"><div><span>A　줄노트</span><span>B　연필</span></div><div class="pair"><strong>0000-<mark>8624</mark>-7835</strong><strong>0000-<mark>8654</mark>-7835</strong></div></div>
+        <button id="demo" type="button" class="secondary wide">가상 송장 3개로 연습<svg aria-hidden="true"><use href="#ia"/></svg></button>
+        <p class="exampletip">스캐너 없이도 버튼으로 해볼 수 있어요.</p>
+      </section>
+    </div>
+  </section>
+  <section id="active" hidden>
+    <div class="strip">
+      <div><p class="smallhead" id="mode"></p><h1 id="title" tabindex="-1">송장 대조 중</h1></div>
+      <button class="text" id="restart" type="button">끝내기</button>
+    </div>
+    <div class="activegrid">
+      <section class="work">
+        <div id="result" role="status" aria-atomic="true" data-tone="start">
+          <h2 id="message"></h2><p id="number"></p><p id="detail"></p>
+        </div>
+        <div id="decision" hidden>
+          <button type="button" id="undoHold" class="secondary">다시 대조</button>
+          <button type="button" id="hold" class="primary">상자를 따로 뒀습니다</button>
+        </div>
+        <div id="scanarea">
+          <label class="label" for="code"><svg aria-hidden="true"><use href="#is"/></svg>상자에 붙은 송장번호</label>
+          <div class="enter"><input type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" id="code" placeholder="스캔 또는 직접 입력" aria-describedby="scanhelp" enterkeyhint="go"><button type="button" id="submit" class="primary">대조</button></div>
+          <p class="minor" id="scanhelp">키보드 방식 스캐너는 이 칸에 입력하고 Enter 또는 Tab으로 마치세요.</p>
+        </div>
+        <p class="minor" id="guard" hidden>화면이 멈춰 있습니다. 상자를 따로 빼거나 ‘다시 대조’를 누르세요.</p>
+        <section id="fake" hidden>
+          <div class="line"><h2>가상 상자</h2><button type="button" id="print" class="text"><svg aria-hidden="true"><use href="#ip"/></svg>연습용 송장 인쇄</button></div>
+          <div id="fakeButtons"></div>
+        </section>
+        <div class="line actionbar"><button type="button" id="back" class="text" disabled>직전 분리 취소</button><button type="button" id="sound" class="text" aria-pressed="false">일치음 켜기</button></div>
+        <p id="audionote" role="status" class="minor" hidden></p>
+      </section>
+      <aside aria-label="찾을 송장 목록">
+        <div class="line"><h2>따로 둔 상자</h2><b id="ratio"></b></div>
+        <progress id="progress" value="0" max="1" aria-label="분리 완료 비율"></progress>
+        <p class="minor" id="summary"></p>
+        <div id="targets" tabindex="0" role="region" aria-label="송장별 분리 상태"></div>
+        <div class="line" id="pager" hidden><button class="text" type="button" id="prev">이전</button><span class="minor" id="page" aria-live="polite"></span><button class="text" type="button" id="next">다음</button></div>
+        <p class="minor note" id="dupnote" hidden></p>
+        <p class="minor" id="limit">이 목록과의 일치만 확인합니다. 출고 가능 여부는 최신 주문표와 실물을 보고 판단하세요.</p>
+      </aside>
+    </div>
+    <p id="conclude" hidden>대조를 마쳤다면 ‘끝내기’를 눌러 화면에 남은 송장번호를 지우세요.</p>
+  </section>
+  <section class="how" id="help">
+    <h2>작업 전에 확인하세요</h2>
+    <details><summary>주문 엑셀에서 무엇을 복사하나요?</summary><p>이미 취소·보류를 확인한 주문의 송장번호 한 열을 복사하세요. 한 번에 1만 줄, 30만 자까지 받습니다. 이 도구는 주문 상태를 가져오지 않습니다. 여러 열이나 수식, 지수 표기, 중간에 공백이 있는 번호는 받지 않습니다. 앞자리 0이 사라졌다면 원본에서 텍스트로 다시 가져오세요. 번호 길이나 유효한 발급 여부는 직접 확인해야 합니다.</p></details>
+    <details><summary>같은 번호가 여러 줄이면 어떻게 되나요?</summary><p>하이픈을 뺀 숫자 전체가 같은 행은 한 번호로 묶습니다. 한 번호가 두 상자에 붙어 있거나 인쇄 매수가 맞는지 별도로 확인하세요. 한 번 따로 둔 번호를 다시 읽으면 중복을 알려 줍니다.</p></details>
+    <details><summary>입력한 번호는 어디에 남나요?</summary><p>이 페이지는 입력한 번호를 서버로 전송하거나 브라우저 저장소에 기록하지 않습니다. 끝내거나 새로 고치면 입력값과 대조 기록이 사라집니다. PC 클립보드와 입력기 기록은 별도로 관리하세요. 인쇄하면 가상 송장 세 장만 나옵니다.</p></details>
+  </section>
+  <section class="next">
+    <div><h2>취소한 주문을 어느 대차에 뒀는지 모른다면</h2>
+    <p>출고전은 포장할 때 적은 위치를 마감 주문표와 연결합니다. 한 작업에 25상자까지 무료입니다.</p></div>
+    <a href="https://chulgojeon.pages.dev/?from=check#practice" data-main="#practice" target="_blank" rel="noopener noreferrer">무료 실습 열기<svg aria-hidden="true"><use href="#ia"/></svg></a>
+  </section>
+</main>
+<footer class="wrap"><span>출고전 · 송장번호 대조기 1.0</span><span>입력값은 이 화면에서만 처리합니다.</span></footer>
+<dialog id="quit" aria-labelledby="question"><h2 id="question">이번 대조를 끝낼까요?</h2><p>입력한 번호와 분리 기록을 모두 지웁니다.</p><div class="line"><button type="button" id="stay" class="secondary" autofocus>계속 대조</button><button type="button" id="end" class="primary">지우고 끝내기</button></div></dialog>
+<div id="paper" aria-hidden="true"><h1>출고전 · 가상 송장 3장</h1><p>연습용 · 실제 배송 금지</p><p>‘가상 송장 3개로 연습’을 열고 A, B, C를 차례로 읽으세요. B와 C는 따로 뒀다고 확인한 뒤 진행합니다.</p></div>
+<script>
+'use strict'
+;(() => {
+  const $ = (id) => document.getElementById(id)
+  const button = (id, fn) => $(id).addEventListener('click', fn)
+  const set = (id, text) => {
+    $(id).textContent = text
+  }
+  const show = (id, visible) => {
+    $(id).hidden = !visible
+  }
+  const sample = [
+    [
+      'A',
+      '줄노트',
+      '000086247835',
+      '11010011100110110011001101100110011110100100111010011001100001010010001000110111001100101100011101011',
+    ],
+    [
+      'B',
+      '연필',
+      '000086547835',
+      '11010011100110110011001101100110011110100100111010110001100001010010001000110101110001101100011101011',
+    ],
+    [
+      'C',
+      '무지 봉투',
+      '000086549126',
+      '11010011100110110011001101100110011110100100111010110001111011011011100100110111011010001100011101011',
+    ],
+  ]
+  const list = $('list'),
+    scan = $('code')
+  const pretty = (number) =>
+    number.length === 12 ? number.replace(/(.{4})(.{4})(.{4})/, '$1-$2-$3') : number
+  const normalize = (str) => (/^\d+(?:-\d+)*$/.test(str) ? str.replaceAll('-', '') : '')
+  const valid = (str) => /^\d{8,22}$/.test(str)
+  const withoutZeros = (str) => str.replace(/^0+/, '')
+  const suffix = (str) => str.slice(-4)
+  const explain = (raw, n) => {
+    if (/\t/.test(raw)) return '송장번호 한 열만 복사하세요.'
+    if (/^=?["']?[.0-9]+e[+\-]?\d+$/i.test(raw))
+      return '지수 표기입니다. 원본의 전체 번호를 텍스트로 가져오세요.'
+    if (/^=/.test(raw)) return '수식 대신 표시된 숫자 전체를 복사하세요.'
+    if (!n) return '숫자와 중간의 하이픈만 사용할 수 있습니다.'
+    if (/^0+$/.test(n)) return '모든 자리가 0인 번호입니다. 원본을 확인하세요.'
+    return '숫자 8~22자리가 필요합니다. 앞의 0이 사라졌는지 확인하세요.'
+  }
+  const parse = (input) => {
+    if (input.length > 300000) return { error: '한 번에 30만 자 이내로 나눠 주세요.' }
+    const lines = input.split(/\r\n?|\n/)
+    let total = 0,
+      first = true
+    const numbers = new Set()
+    for (let i = 0; i < lines.length; i++) {
+      const raw = lines[i].replace(/^[ \uFEFF\u00A0]+|[ \uFEFF\u00A0]+$/g, '')
+      if (!raw) continue
+      if (first && /^(?:운?송장\s*번호|택배\s*운?송장\s*번호|tracking[ _-]?(?:number|no\.?))$/i.test(raw)) {
+        first = false
+        continue
+      }
+      first = false
+      const n = normalize(raw)
+      if (!valid(n) || /^0+$/.test(n)) return { error: i + 1 + '행을 확인하세요. ' + explain(raw, n) }
+      numbers.add(n)
+      if (++total > 10000) return { error: '한 번에 10,000줄 이내로 나눠 주세요.' }
+    }
+    return { numbers, total, duplicates: total - numbers.size }
+  }
+  function review() {
+    const r = parse(list.value)
+    const count = r.numbers?.size || 0
+    const dup = r.duplicates
+      ? ' · 반복된 ' + r.duplicates.toLocaleString('ko-KR') + '줄은 한 번만 찾습니다.'
+      : ''
+    $('start').disabled = !count
+    $('erase').disabled = !list.value
+    $('demo').disabled = $('quick').disabled = !!list.value.trim()
+    document.querySelector('.exampletip').textContent = list.value.trim()
+      ? '입력한 목록을 지우면 연습할 수 있습니다.'
+      : '스캐너 없이도 버튼으로 해볼 수 있어요.'
+    list.setAttribute('aria-invalid', String(!!r.error))
+    $('count').dataset.error = r.error ? 'yes' : 'no'
+    set('count', r.error || (count ? '찾을 번호 ' + count.toLocaleString('ko-KR') + '개' + dup : '0개 입력'))
+    return r
+  }
+  const ledger = new Map(),
+    endings = new Map(),
+    zeroForms = new Map()
+  const confirmed = []
+  const batch = 50
+  let page = 0
+  const ordering = []
+  function makeRows() {
+    const frag = document.createDocumentFragment()
+    const start = page * batch
+    const slice = ordering.slice(start, start + batch)
+    for (const n of slice) {
+      const status = ledger.get(n)
+      const row = document.createElement('div'),
+        text = document.createElement('b'),
+        state = document.createElement('span')
+      row.className = 'row'
+      row.dataset.state = status
+      text.textContent = pretty(n)
+      state.textContent = status === 'done' ? '분리 완료' : status === 'hold' ? '분리 대기' : '찾는 중'
+      row.append(text, state)
+      frag.append(row)
+    }
+    $('targets').replaceChildren(frag)
+    $('targets').scrollTop = 0
+    show('pager', ordering.length > batch)
+    set('page', ordering.length ? start + 1 + '–' + (start + slice.length) + ' / ' + ordering.length : '')
+    $('prev').disabled = !page
+    $('next').disabled = start + batch >= ordering.length
+  }
+  button('prev', () => {
+    if (page > 0) {
+      page--
+      makeRows()
+    }
+  })
+  button('next', () => {
+    if ((page + 1) * batch < ordering.length) {
+      page++
+      makeRows()
+    }
+  })
+  let testing = false,
+    pending = '',
+    reads = 0,
+    speaker,
+    sound = false,
+    lastLockedKey = 0
+  function display(tone, title, text, num = '') {
+    $('result').dataset.tone = tone
+    set('message', title)
+    set('number', pretty(num))
+    set('detail', text)
+  }
+  function focusScan(force = false) {
+    if (!pending && (force || matchMedia('(pointer:fine)').matches)) scan.focus({ preventScroll: true })
+  }
+  function paint() {
+    const left = ledger.size - confirmed.length
+    const waiting = !!pending
+    set('ratio', confirmed.length + ' / ' + ledger.size)
+    set('summary', '남은 번호 ' + left + '개 · 유효한 대조 ' + reads + '회')
+    $('progress').max = ledger.size || 1
+    $('progress').value = confirmed.length
+    show('decision', waiting)
+    show('guard', waiting)
+    show('scanarea', !waiting)
+    $('back').disabled = waiting || !confirmed.length
+    $('submit').disabled = waiting
+    for (const b of $('fakeButtons').children) b.disabled = waiting
+    show('conclude', !left && !waiting && !!ledger.size)
+  }
+  function mark(n, state) {
+    ledger.set(n, state)
+    const at = ordering.indexOf(n)
+    if (at >= 0) ordering.splice(at, 1)
+    if (state === 'done') ordering.push(n)
+    else ordering.unshift(n)
+    page = 0
+    makeRows()
+  }
+  function clearState() {
+    ledger.clear()
+    endings.clear()
+    zeroForms.clear()
+    confirmed.length = 0
+    ordering.length = 0
+    page = 0
+    makeRows()
+    $('targets').replaceChildren()
+    lastLockedKey = 0
+    pending = ''
+    reads = 0
+    testing = false
+    scan.value = ''
+    list.value = ''
+    set('dupnote', '')
+    set('audionote', '')
+    show('audionote', false)
+    if (sound) {
+      sound = false
+      set('sound', '일치음 켜기')
+      $('sound').setAttribute('aria-pressed', 'false')
+    }
+    show('dupnote', false)
+    display('start', '', '')
+    if ($('quit').open) $('quit').close()
+    show('active', false)
+    show('prepare', true)
+    show('help', true)
+    review()
+    paint()
+  }
+  function begin(demo) {
+    const r = demo
+      ? parse(
+          sample
+            .slice(1)
+            .map((v) => v[2])
+            .join('\n'),
+        )
+      : review()
+    if (r.error || !r.numbers.size) return
+    clearState()
+    testing = demo
+    for (const n of r.numbers) {
+      ledger.set(n, 'wait')
+      ordering.push(n)
+      const last = suffix(n)
+      endings.set(last, (endings.get(last) || 0) + 1)
+      zeroForms.set(withoutZeros(n), true)
+    }
+    makeRows()
+    set('mode', testing ? '연습 중 · 가상 번호 전용' : '내 목록 · 숫자 전체로 대조')
+    set('title', testing ? '연필과 봉투 상자를 찾으세요' : '송장 대조 중')
+    show('fake', testing)
+    if (r.duplicates) {
+      show('dupnote', true)
+      set(
+        'dupnote',
+        '반복된 ' + r.duplicates + '줄은 한 번만 셉니다. 같은 송장이 여러 상자에 붙어 있는지 확인하세요.',
+      )
+    }
+    display(
+      'start',
+      testing ? 'A 줄노트부터 눌러 보세요.' : '첫 번째 송장을 읽으세요.',
+      testing
+        ? 'A와 B의 끝자리는 모두 7835입니다. 버튼이나 인쇄한 연습 송장으로 대조하세요.'
+        : '목록에 있는 번호를 읽으면 멈춥니다. 상자를 따로 빼고 확인한 뒤 다음 번호를 읽으세요.',
+    )
+    show('prepare', false)
+    show('help', false)
+    show('active', true)
+    paint()
+    window.scrollTo(0, 0)
+    $('title').focus({ preventScroll: true })
+    focusScan()
+  }
+  function chime() {
+    if (!sound || !speaker) return
+    try {
+      const now = speaker.currentTime
+      if (speaker.state !== 'running') {
+        set('audionote', '소리를 낼 수 없습니다. 화면으로 확인하세요.')
+        show('audionote', true)
+        return
+      }
+      for (const [offset, hz] of [
+        [0, 660],
+        [0.15, 880],
+      ]) {
+        const wave = speaker.createOscillator(),
+          gain = speaker.createGain(),
+          start = now + offset
+        wave.frequency.value = hz
+        gain.gain.setValueAtTime(0, start)
+        gain.gain.linearRampToValueAtTime(0.07, start + 0.014)
+        gain.gain.linearRampToValueAtTime(0, start + 0.128)
+        wave.connect(gain).connect(speaker.destination)
+        wave.start(start)
+        wave.stop(start + 0.14)
+      }
+    } catch {
+      set('audionote', '소리를 낼 수 없습니다. 화면으로 확인하세요.')
+      show('audionote', true)
+    }
+  }
+  function compare(value) {
+    if (pending || !ledger.size || $('quit').open) return
+    scan.value = ''
+    const raw = value.trim(),
+      n = normalize(raw)
+    if (!raw) {
+      focusScan(true)
+      return
+    }
+    if (!valid(n) || /^0+$/.test(n) || /[\n\r\t]/.test(value)) {
+      display(
+        'warn',
+        '대조하지 못했습니다.',
+        /[\n\r\t]/.test(value) ? '한 번에 한 번호만 읽으세요.' : explain(raw, n),
+      )
+    } else if (testing && !sample.some((s) => s[2] === n)) {
+      display('warn', '연습용 번호만 받습니다.', '실제 작업은 ‘끝내기’를 누르고 새 목록으로 시작하세요.')
+    } else {
+      reads++
+      const row = ledger.get(n)
+      if (row === 'done') {
+        display(
+          'warn',
+          '이미 분리한 번호입니다.',
+          '같은 상자를 두 번 읽었거나 송장이 중복 인쇄됐는지 확인하세요. 수량은 그대로입니다.',
+          n,
+        )
+      } else if (row) {
+        pending = n
+        mark(n, 'hold')
+        display(
+          'hold',
+          '일치 · 이 상자를 따로 빼세요.',
+          testing
+            ? '연습 상자입니다. 아래에서 분리를 확인하면 다음 번호를 읽을 수 있습니다.'
+            : '실물 송장과 주문을 한 번 더 확인하세요. 따로 뺀 다음에만 분리를 기록하세요.',
+          n,
+        )
+        chime()
+      } else if (zeroForms.has(withoutZeros(n))) {
+        display(
+          'warn',
+          '앞자리 0의 개수가 다릅니다.',
+          '서로 다른 번호로 처리했습니다. 원본과 입력 형식을 다시 확인하세요.',
+          n,
+        )
+      } else if (endings.has(suffix(n))) {
+        display(
+          'warn',
+          '끝자리 중복 · 전체 번호 불일치',
+          testing
+            ? 'A는 찾는 상자가 아닙니다. B 연필을 눌러 전체 번호를 대조해 보세요.'
+            : '전체 번호가 일치하지 않습니다. 앞자리까지 읽었는지 확인하세요.',
+          n,
+        )
+      } else {
+        display(
+          'start',
+          '찾을 목록에 없는 번호입니다.',
+          '최신 취소 목록에 빠진 주문은 없는지 확인하세요. 다음 송장을 읽을 수 있습니다.',
+          n,
+        )
+      }
+    }
+    paint()
+    if (pending) {
+      $('title').focus({ preventScroll: true })
+      lastLockedKey = 0
+      set('guard', '화면이 멈춰 있습니다. 상자를 따로 빼거나 ‘다시 대조’를 누르세요.')
+      if ($('result').getBoundingClientRect().top < 0) $('result').scrollIntoView({ block: 'start' })
+    } else {
+      focusScan()
+      if ($('result').getBoundingClientRect().bottom < 32) $('result').scrollIntoView({ block: 'start' })
+    }
+  }
+  function decide(separated) {
+    if (!pending) return
+    const n = pending
+    pending = ''
+    if (separated) {
+      mark(n, 'done')
+      confirmed.push(n)
+      const done = confirmed.length === ledger.size
+      display(
+        'done',
+        done ? '목록의 모든 번호를 분리했습니다.' : '분리를 기록했습니다.',
+        done
+          ? '따로 둔 실물과 최신 주문표를 마지막으로 확인하세요.'
+          : testing
+            ? '이제 남은 가상 상자도 확인하세요.'
+            : '남은 상자의 송장을 읽으세요.',
+        n,
+      )
+    } else {
+      mark(n, 'wait')
+      display(
+        'start',
+        '분리를 기록하지 않았습니다.',
+        '찾을 목록에 남겨 뒀습니다. 다시 확인할 송장을 읽으세요.',
+        n,
+      )
+    }
+    paint()
+    focusScan()
+  }
+  button('back', () => {
+    if (pending || !confirmed.length) return
+    const n = confirmed.pop()
+    mark(n, 'wait')
+    display('warn', '직전 분리를 취소했습니다.', '찾을 목록에 다시 넣었습니다. 실물 상자도 확인하세요.', n)
+    paint()
+    focusScan()
+  })
+  button('demo', () => begin(true))
+  button('quick', () => begin(true))
+  button('start', () => begin(false))
+  button('erase', () => {
+    list.value = ''
+    review()
+    list.focus()
+  })
+  list.addEventListener('input', review)
+  list.addEventListener('paste', (e) => {
+    const text = e.clipboardData?.getData('text/plain')
+    if (!text || text.length < 1024) return
+    e.preventDefault()
+    const start = list.selectionStart,
+      end = list.selectionEnd
+    if (text.length + list.value.length - end + start > 300000) {
+      set('count', '붙여넣지 않았습니다. 30만 자 이내로 나눠 주세요.')
+      $('count').dataset.error = 'yes'
+      $('start').disabled = true
+      return
+    }
+    list.setRangeText(text, start, end, 'end')
+    review()
+  })
+  scan.addEventListener('keydown', (e) => {
+    if (
+      (e.key === 'Enter' || e.key === 'Tab') &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      !e.metaKey &&
+      !e.shiftKey &&
+      !e.isComposing
+    ) {
+      if (e.key === 'Tab' && !scan.value) return
+      e.preventDefault()
+      if (!e.repeat) compare(scan.value)
+    }
+  })
+  scan.addEventListener('paste', (e) => {
+    const raw = e.clipboardData?.getData('text/plain') || ''
+    if (/[\n\r\t]/.test(raw.trim()) || raw.length > 96) {
+      e.preventDefault()
+      scan.value = ''
+      display('warn', '붙여넣기를 멈췄습니다.', '한 번에 송장번호 하나만 입력하세요.')
+    }
+  })
+  // While paused, digits from a keyboard scanner must never press a decision button.
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if ((!pending && !$('quit').open) || e.metaKey || e.ctrlKey || e.altKey) return
+      if (/^[0-9-]$/.test(e.key)) {
+        lastLockedKey = performance.now()
+        e.preventDefault()
+        set('guard', '다음 번호는 받지 않았습니다. 지금 상자부터 확인한 뒤 다시 읽으세요.')
+      } else if (
+        (e.key === 'Enter' || e.key === 'Tab') &&
+        lastLockedKey &&
+        performance.now() - lastLockedKey < 520
+      ) {
+        e.preventDefault()
+        lastLockedKey = 0
+      }
+    },
+    true,
+  )
+  button('submit', () => compare(scan.value))
+  button('hold', () => decide(true))
+  button('undoHold', () => decide(false))
+  button('restart', () => $('quit').showModal())
+  button('stay', () => {
+    $('quit').close()
+    focusScan()
+  })
+  button('end', () => {
+    clearState()
+    window.scrollTo(0, 0)
+  })
+  button('sound', async () => {
+    try {
+      if (!sound) {
+        const Audio = window.AudioContext || window.webkitAudioContext
+        if (!speaker) speaker = new Audio()
+        if (speaker.state !== 'running') await speaker.resume()
+      }
+      sound = !sound
+      set('sound', sound ? '일치음 끄기' : '일치음 켜기')
+      $('sound').setAttribute('aria-pressed', String(sound))
+      show('audionote', sound)
+      if (sound) {
+        set('audionote', '방금 들린 소리가 번호가 일치할 때 납니다. 화면도 함께 확인하세요.')
+        chime()
+      }
+    } catch {
+      show('audionote', true)
+      set('audionote', '이 브라우저에서는 일치음을 사용할 수 없습니다.')
+    }
+    focusScan()
+  })
+  button('print', () => window.print())
+  const ns = 'http://www.w3.org/2000/svg'
+  for (const [name, product, number, bars] of sample) {
+    const top = document.createElement('strong'),
+      b = document.createElement('button'),
+      small = document.createElement('small')
+    b.type = 'button'
+    top.textContent = name + ' · ' + product
+    small.textContent = pretty(number)
+    b.append(top, small)
+    b.addEventListener('click', () => {
+      if (testing) compare(number)
+    })
+    $('fakeButtons').append(b)
+    // The print view is made solely from the three fixed training codes.
+    const paper = document.createElement('div'),
+      caption = document.createElement('strong'),
+      text = document.createElement('b')
+    paper.className = 'paperrow'
+    caption.textContent = name + ' · ' + product + '　　 연습용 / 배송 금지'
+    text.textContent = pretty(number)
+    const svg = document.createElementNS(ns, 'svg')
+    svg.setAttribute('viewBox', '-14 0 ' + (bars.length + 28) + ' 25')
+    svg.setAttribute('preserveAspectRatio', 'none')
+    for (const hit of bars.matchAll(/1+/g)) {
+      const bar = document.createElementNS(ns, 'rect')
+      bar.setAttribute('x', String(hit.index))
+      bar.setAttribute('width', String(hit[0].length))
+      bar.setAttribute('height', '25')
+      svg.append(bar)
+    }
+    paper.append(caption, svg, text)
+    $('paper').append(paper)
+  }
+  const hosted =
+    ['http:', 'https:'].includes(location.protocol) && location.pathname.endsWith('/check/')
+  show('save', hosted)
+  show('offline', location.protocol === 'file:')
+  if (hosted && new URLSearchParams(location.search).get('from') === 'github') {
+    for (const link of document.querySelectorAll('[data-main]'))
+      link.href = 'https://chulgojeon.pages.dev/?from=github' + link.dataset.main
+  }
+  window.addEventListener('pagehide', clearState)
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) clearState()
+  })
+  clearState()
+  if (location.hash === '#try') begin(true)
+})()
+</script>
+</body>
+</html>
